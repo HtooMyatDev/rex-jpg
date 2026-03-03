@@ -1,8 +1,8 @@
 import { motion, useScroll, useTransform } from "motion/react"
 import { useRef } from 'react'
-import Card from "./components/Card"
+import Card from "./Card"
 // @ts-expect-error: images has no type declaration file
-import items from "./assets/images"
+import items from "../assets/images"
 
 const HorizontalScrollCarousel = () => {
     const containerRef = useRef(null)
@@ -34,7 +34,7 @@ const HorizontalScrollCarousel = () => {
                 </div>
             </div>
             {/* Ending Section */}
-            <section className="h-[100vh] flex items-center justify-center">
+            <section className="h-screen flex items-center justify-center">
                 <h1 className="text-[clamp(36px,8vw,72px)] uppercase">That is all for it</h1>
             </section>
         </div>

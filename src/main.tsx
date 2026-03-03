@@ -5,8 +5,10 @@ import App from './App.tsx'
 
 import { RouterProvider, createBrowserRouter, Navigate } from 'react-router';
 import Home from './Home.tsx';
-import About from './About.tsx';
+import Gallery from './Gallery.tsx'
+import Story from './Story.tsx';
 import Contact from './Contact.tsx';
+
 
 const router = createBrowserRouter([
     {
@@ -22,8 +24,12 @@ const router = createBrowserRouter([
                 element: <Home />,
             },
             {
-                path: "/About",
-                element: <About />,
+                path: "/Gallery",
+                element: <Gallery />,
+            },
+            {
+                path: "/Story",
+                element: <Story />,
             },
             {
                 path: "/Contact",

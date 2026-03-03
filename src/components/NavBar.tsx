@@ -13,8 +13,8 @@ const NavBar = () => {
 
     const navItems = [
         { path: '/Home', label: 'Home' },
-        { path: '/Work', label: 'Work' },
-        { path: '/About', label: 'About' },
+        { path: '/Gallery', label: 'Gallery' },
+        { path: '/Story', label: 'Story' },
         { path: '/Contact', label: 'Contact' },
     ]
 

@@ -7,7 +7,8 @@ import BlackButton from './components/BlackButton'
 import Footer from './components/Footer'
 
 import { useState, useEffect } from 'react'
-import HorizontalScrollCarousel from './HorizontalScrollCarousel'
+import HorizontalScrollCarousel from './components/HorizontalScrollCarousel'
+import LinkCard from './components/LinkCard'
 const Home = () => {
 
     const greetings = [
@@ -89,14 +90,8 @@ const Home = () => {
             </div>
             {/* End Meet, Htoo Myat Aung + my profile */}
 
-            <div className="flex flex-col gap-5 mx-40 my-30">
-                <div className="flex flex-col items-end">
-                    <p>Also a</p>
-                    <h2 className='text-7xl'>Software Developer</h2>
-                </div>
-                <button className='bg-black text-white py-5'>Check Out Here</button>
-            </div>
-
+            {/* Software Developer Portfolio Link */}
+            <LinkCard />
             <Footer />
         </div >
     );

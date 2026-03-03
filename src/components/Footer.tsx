@@ -32,7 +32,7 @@ const Footer = () => {
 
             {/* Start Left Side */}
             <div className="flex flex-col gap-5">
-                <h3 className='text-4xl'>Let's work together</h3>
+        <h3 className='text-4xl'>Let's work together</h3>
                 <div className="flex items-center gap-5">
                     <BlackButton text="Start a Project" />
                     <WhiteButton text="Read About Me" />
