@@ -1,0 +1,22 @@
+.grid-background {
+    position: absolute;
+    inset-inline: 0;
+    top: clamp(48px, 8vh, 72px);
+    bottom: 0;
+
+    pointer-events: none;
+    z-index: 0; /* background layer */
+
+    background-image: radial-gradient(circle, #73737350 1px, transparent 1px);
+    background-size: clamp(14px, 3vw, 25px) clamp(14px, 3vw, 25px);
+
+    -webkit-mask-image: radial-gradient(ellipse 100% 60% at 50% 0%, #000 65%, transparent 105%);
+    mask-image: radial-gradient(ellipse 100% 60% at 50% 0%, #000 65%, transparent 105%);
+}
+
+@media (max-width: 768px) {
+    .grid-background {
+        -webkit-mask-image: radial-gradient(ellipse 120% 70% at 50% 0%, #000 60%, transparent 100%);
+        mask-image: radial-gradient(ellipse 120% 70% at 50% 0%, #000 60%, transparent 100%);
+    }
+}
