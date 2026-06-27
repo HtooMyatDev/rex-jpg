@@ -1,12 +1,21 @@
+import { motion } from 'framer-motion'
+import BlackButton from './BlackButton'
+
 const LinkCard = () => {
     return (
-        <div className="flex flex-col gap-5 mx-40 my-30">
+        <motion.div
+            className="flex flex-col gap-5 px-6 sm:px-10 md:px-20 lg:px-40 my-16 sm:my-20 md:my-24 lg:my-30"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+        >
             <div className="flex flex-col items-end">
-                <p>Also a</p>
-                <h2 className='text-7xl'>Software Developer</h2>
+                <p className='font-sans text-sm sm:text-base text-[var(--text-secondary)]'>Also a</p>
+                <h2 className='text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-[var(--text)]'>Software Developer</h2>
             </div>
-            <button className='bg-black text-white py-5'>Check Out Here</button>
-        </div>
+            <BlackButton text="Check Out Here" href="https://github.com/HtooMyatDev" />
+        </motion.div>
     )
 }
 

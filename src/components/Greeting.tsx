@@ -21,7 +21,7 @@ const Greeting = ({ greeting }: GreetingProps) => {
     }
 
     return (
-        <motion.h1 className="text-[80px] sm:text-[120px] md:text-[150px] lg:text-[180px] inset-0 flex justify-center items-center absolute"  {...motionProps}>{greeting.text}</motion.h1>
+        <motion.h1 className="text-[80px] sm:text-[120px] md:text-[150px] lg:text-[180px] text-[var(--text)] inset-0 flex justify-center items-center absolute"  {...motionProps}>{greeting.text}</motion.h1>
     )
 }
 

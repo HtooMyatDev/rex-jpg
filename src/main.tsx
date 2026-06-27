@@ -8,6 +8,12 @@ import Home from './Home.tsx';
 import Gallery from './Gallery.tsx'
 import Story from './Story.tsx';
 import Contact from './Contact.tsx';
+import NotFound from './NotFound.tsx';
+import Services from './Services.tsx';
+import Blog from './Blog.tsx';
+import BlogPost from './BlogPost.tsx';
+import PhotoDetail from './PhotoDetail.tsx';
+import { ThemeProvider } from './context/ThemeContext.tsx';
 
 
 const router = createBrowserRouter([
@@ -28,6 +34,10 @@ const router = createBrowserRouter([
                 element: <Gallery />,
             },
             {
+                path: "/Gallery/:id",
+                element: <PhotoDetail />,
+            },
+            {
                 path: "/Story",
                 element: <Story />,
             },
@@ -35,12 +45,30 @@ const router = createBrowserRouter([
                 path: "/Contact",
                 element: <Contact />,
             },
+            {
+                path: "/Services",
+                element: <Services />,
+            },
+            {
+                path: "/Blog",
+                element: <Blog />,
+            },
+            {
+                path: "/Blog/:slug",
+                element: <BlogPost />,
+            },
+            {
+                path: "*",
+                element: <NotFound />,
+            },
         ],
     },
 ]);
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
-        <RouterProvider router={router} />
+        <ThemeProvider>
+            <RouterProvider router={router} />
+        </ThemeProvider>
     </StrictMode>
 )

@@ -7,11 +7,15 @@
     pointer-events: none;
     z-index: 0; /* background layer */
 
-    background-image: radial-gradient(circle, #73737350 1px, transparent 1px);
+    background-image: radial-gradient(circle, #1e3a5f30 1px, transparent 1px);
     background-size: clamp(14px, 3vw, 25px) clamp(14px, 3vw, 25px);
 
     -webkit-mask-image: radial-gradient(ellipse 100% 60% at 50% 0%, #000 65%, transparent 105%);
     mask-image: radial-gradient(ellipse 100% 60% at 50% 0%, #000 65%, transparent 105%);
+}
+
+[data-theme="dark"] .grid-background {
+    background-image: radial-gradient(circle, #4a7fcf25 1px, transparent 1px);
 }
 
 @media (max-width: 768px) {
