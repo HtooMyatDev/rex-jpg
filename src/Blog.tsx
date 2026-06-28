@@ -46,7 +46,7 @@ export const BLOG_POSTS: BlogPostData[] = [
             'Exploring the vibrant street art of Mae Sai and the stories painted on walls that survived the floods.',
         date: 'June 15, 2026',
         readTime: '5 min read',
-        coverImage: cld('ArtWork30'),
+        coverImage: cld('ArtWork00002'),
         category: 'Behind the Scenes',
         content: [
             'Mae Sai, Thailand\'s northernmost town, holds a special place in my heart. After the devastating floods of 2024, the community came together to rebuild — and part of that rebuilding was through art.',
@@ -64,7 +64,7 @@ export const BLOG_POSTS: BlogPostData[] = [
             'A look at the camera body, lenses, and accessories that make it into my everyday carry bag.',
         date: 'May 28, 2026',
         readTime: '4 min read',
-        coverImage: cld('ArtWork5'),
+        coverImage: cld('ArtWork00012'),
         category: 'Gear',
         content: [
             'One of the most common questions I get is "what camera do you use?" So here\'s a breakdown of my current kit and why I chose each piece.',
@@ -82,7 +82,7 @@ export const BLOG_POSTS: BlogPostData[] = [
             'Reflections on growth, mistakes, and the moments that shaped my creative eye during year one.',
         date: 'April 10, 2026',
         readTime: '6 min read',
-        coverImage: cld('ArtWork6'),
+        coverImage: cld('ArtWork00001'),
         category: 'Personal',
         content: [
             'One year ago, I picked up a camera with serious intent for the first time. Looking back at my earliest photos, I can see how far I\'ve come — and how much further I have to go.',
