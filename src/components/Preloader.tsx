@@ -41,12 +41,12 @@ const Preloader = () => {
         <AnimatePresence>
             {isLoading && (
                 <motion.div
-                    className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#0a0f1e]"
+                    className="fixed inset-0 z-200 flex flex-col items-center justify-center bg-[#0a0f1e]"
                     exit={{ opacity: 0, y: -30 }}
                     transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
                 >
                     {/* Name letters */}
-                    <div className="flex gap-[2px] sm:gap-1 mb-8 overflow-hidden">
+                    <div className="flex gap-0.5 sm:gap-1 mb-8 overflow-hidden">
                         {name.split('').map((char, i) => (
                             <motion.span
                                 key={i}
@@ -76,7 +76,7 @@ const Preloader = () => {
                     </motion.p>
 
                     {/* Progress bar */}
-                    <div className="w-48 sm:w-64 h-[1px] bg-white/10 relative overflow-hidden">
+                    <div className="w-48 sm:w-64 h-px bg-white/10 relative overflow-hidden">
                         <motion.div
                             className="absolute inset-y-0 left-0 bg-white/60"
                             initial={{ width: '0%' }}

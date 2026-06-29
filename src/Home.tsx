@@ -26,17 +26,17 @@ interface Testimonial {
 
 const TESTIMONIALS: Testimonial[] = [
     {
-        name: 'International Students Club',
-        role: 'MFU Orientation Event',
+        name: 'ISC - MFU',
+        role: 'Event Photographer',
         quote:
-            'Htoo captured the energy and spirit of our orientation perfectly. The photos tell the story of that day better than words ever could. Highly recommended!',
+            'Htoo captured the energy and spirit of our orientation perfectly. The photos tell the story of that day better than words ever could.',
         avatar: '🎓',
     },
     {
         name: 'MFU Photoclub',
-        role: 'Event Documentation',
+        role: 'Photographer & Videographer',
         quote:
-            'An incredible eye for detail and composition. Every photo delivered was gallery-worthy. Working with Htoo is always a pleasure — professional and creative.',
+            'Working with Htoo is always a pleasure — professional and creative.',
         avatar: '📸',
     },
 ]
@@ -185,11 +185,11 @@ const Home = () => {
                 </div>
                 {/* Right Side */}
                 <div className="w-full md:w-auto flex justify-center">
-                    <img 
-                        src={cld("myPhoto")} 
-                        className='w-full max-w-sm md:w-80 lg:w-96 md:h-80 lg:h-96 object-cover cursor-pointer hover:opacity-90 transition-opacity' 
-                        alt="Htoo Myat Aung" 
-                        loading="lazy" 
+                    <img
+                        src={cld("myPhoto")}
+                        className='w-full max-w-sm md:w-80 lg:w-96 md:h-80 lg:h-96 object-cover cursor-pointer hover:opacity-90 transition-opacity'
+                        alt="Htoo Myat Aung"
+                        loading="lazy"
                         onClick={() => openLightbox(cld("myPhoto"))}
                     />
                 </div>

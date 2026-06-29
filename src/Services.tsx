@@ -24,6 +24,7 @@ const itemVariants: Variants = {
 interface ServicePackage {
     title: string
     subtitle: string
+    price: string
     description: string
     includes: string[]
     highlight?: boolean
@@ -31,43 +32,46 @@ interface ServicePackage {
 
 const SERVICES: ServicePackage[] = [
     {
-        title: 'Portrait Sessions',
-        subtitle: 'Headshots · Couples · Creative',
+        title: 'Portrait & Graduation',
+        subtitle: 'MFU Campus · Couples · Personal Branding',
+        price: '฿1,800',
         description:
-            'Whether you need professional headshots, couple portraits, or a creative editorial session, I craft images that reveal personality and tell your unique story.',
+            'Perfect for university graduates, student couples, or fresh portraits for your portfolio. We\'ll walk around the scenic spots of Chiang Rai or the MFU campus to capture natural, authentic moments.',
         includes: [
-            '1–2 hour session',
-            'Location scouting',
-            '20+ edited photos',
-            'Online gallery delivery',
-            'Print-ready files',
+            '1.5-hour outdoor session',
+            'Location guidance (Campus/Cafe)',
+            '25+ professionally color-graded photos',
+            'All unedited JPEG files included',
+            'Digital delivery via Google Drive within 7 days',
         ],
     },
     {
-        title: 'Event Coverage',
-        subtitle: 'Graduations · Club Events · Ceremonies',
+        title: 'Event & Campus Coverage',
+        subtitle: 'Graduation Days · Club Events · Festivals',
+        price: '฿3,500',
         description:
-            'From university graduations to cultural events, I document the energy, emotion, and candid moments that make your event unforgettable.',
+            'Documenting the energy of your special day. From full-day graduation celebrations with family to university club events and local ceremonies around Chiang Rai.',
         includes: [
-            'Full event coverage',
-            'Candid + posed shots',
-            '100+ edited photos',
-            'Next-day highlight preview',
-            'High-res download gallery',
+            'Half-day coverage (Up to 4 hours)',
+            'Candid interactions + group portraits',
+            '80+ color-corrected photos',
+            '3-day "Sneak Peek" highlights (5 photos)',
+            'High-resolution download link',
         ],
         highlight: true,
     },
     {
-        title: 'Commercial & Editorial',
-        subtitle: 'Products · Brands · Stories',
+        title: 'Cafe & Small Brand Content',
+        subtitle: 'Menu Items · Product Shoots · Cafe Vibe',
+        price: '฿2,500',
         description:
-            'Elevate your brand with visual storytelling. I create compelling product photography and editorial content that connects with your audience.',
+            'Designed for Chiang Rai’s thriving cafe culture and local independent brands. High-quality visual content to make your social media feed stand out.',
         includes: [
-            'Pre-shoot creative brief',
-            'Studio or on-location',
-            '30+ edited photos',
-            'Commercial usage license',
-            'Social media crops included',
+            '2-hour on-location shoot',
+            'Product close-ups + interior lifestyle shots',
+            '30+ edited marketing images',
+            'Standard commercial rights for social media',
+            'Ready-to-post 4:5 vertical crops included',
         ],
     },
 ]
@@ -95,6 +99,7 @@ const ServiceCard = ({ service, index }: { service: ServicePackage; index: numbe
             </span>
             <h3 className="text-2xl sm:text-3xl text-[var(--text)]">{service.title}</h3>
             <p className="text-sm text-[var(--text-muted)] font-sans">{service.subtitle}</p>
+            <p className="text-xl font-semibold text-[var(--text)] mt-1">{service.price}</p>
         </div>
 
         <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] font-sans">

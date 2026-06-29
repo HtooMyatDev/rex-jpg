@@ -21,7 +21,7 @@ const EXIF_DATA: Record<number, { camera: string; lens: string; focal: string; a
     },
     2: {
         camera: 'Sony Zve-10', lens: 'Sony 16-50mm kitlens', focal: '35mm',
-        aperture: 'f/2.8', iso: 'ISO 800', shutter: '1/250s',
+        aperture: 'f/4.0', iso: 'ISO 160', shutter: '1/500s',
         story: 'Wandering through the old town streets, this frame caught my eye through the interplay of geometric shadows cast by the afternoon sun. Street photography rewards patience.',
     },
     3: {
@@ -56,14 +56,14 @@ const EXIF_DATA: Record<number, { camera: string; lens: string; focal: string; a
     },
     9: {
         camera: 'Sony Zve-10', lens: 'Sony 16-50mm kitlens', focal: '50mm',
-        aperture: 'f/2.0', iso: 'ISO 1600', shutter: '1/100s',
+        aperture: 'f/4.0', iso: 'ISO 160', shutter: '1/250s',
         story: 'A documentary moment — capturing everyday life as it unfolds naturally. The low light conditions pushed the ISO higher, but the grain adds character to the frame.',
     },
 }
 
 const DEFAULT_EXIF = {
     camera: 'Sony Zve-10', lens: 'Sony 16-50mm kitlens', focal: '35mm',
-    aperture: 'f/2.8', iso: 'ISO 400', shutter: '1/200s',
+aperture: 'Unknown', iso: 'Unknown', shutter: 'Unknown',
     story: 'A captured moment in time, preserving the interplay of light, shadow, and emotion.',
 }
 

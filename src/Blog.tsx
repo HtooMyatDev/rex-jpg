@@ -40,20 +40,17 @@ const cld = (publicId: string) =>
 export const BLOG_POSTS: BlogPostData[] = [
     {
         id: 1,
-        slug: 'behind-the-lens-mae-sai-murals',
-        title: 'Behind the Lens: Mae Sai Street Murals',
+        slug: 'behind-the-lens-mfu-murals',
+        title: 'Behind the Lens: Mae Fah Luang Street Murals',
         excerpt:
-            'Exploring the vibrant street art of Mae Sai and the stories painted on walls that survived the floods.',
+            'Exploring the vibrant campus art of Mae Fah Luang University and the stories painted on walls by a global student community.',
         date: 'June 15, 2026',
         readTime: '5 min read',
         coverImage: cld('ArtWork00002'),
         category: 'Behind the Scenes',
         content: [
-            'Mae Sai, Thailand\'s northernmost town, holds a special place in my heart. After the devastating floods of 2024, the community came together to rebuild — and part of that rebuilding was through art.',
-            'Walking through the streets with my camera, I found murals that told stories of resilience, hope, and cultural identity. Each wall became a canvas for local and visiting artists to express what the town means to them.',
-            'I spent three days documenting these murals, returning at different times of day to capture how the changing light transformed each piece. The golden hour light hitting the "Painted Power" mural series became some of my most shared work.',
-            'What I learned from this project is that photography isn\'t just about the subject — it\'s about timing, patience, and being present enough to see the story unfolding in front of you.',
-            'If you\'re ever in Chiang Rai province, I highly recommend making the trip to Mae Sai. The murals are constantly evolving, and there\'s always something new to discover.',
+            'Mae Fah Luang University is widely known as one of the most beautiful campuses in Thailand, but in 2026, its beauty extends far beyond the natural greenery and misty hills. Walking through the university grounds this semester, you’ll find that the concrete pathways and campus walls have been completely transformed.',
+            'A collaborative initiative bringing together student creators, local Chiang Rai artists, and international exchange voices has turned parts of the campus into a sprawling, living gallery. As a photographer, capturing these brand-new 2026 murals wasn\'t just about documenting art—it was about framing the vibrant energy of a truly global student community.',
         ],
     },
     {
@@ -69,8 +66,8 @@ export const BLOG_POSTS: BlogPostData[] = [
         content: [
             'One of the most common questions I get is "what camera do you use?" So here\'s a breakdown of my current kit and why I chose each piece.',
             'My main body is versatile enough for both street and portrait work. I prioritize low-light performance and fast autofocus — two things that matter enormously when you\'re shooting events or candid street scenes.',
-            'For lenses, I keep it simple: a 35mm prime for street work (it forces you to move and compose with your feet), a 50mm f/1.4 for portraits and low-light situations, and a 24-70mm zoom for events where I need flexibility.',
-            'Accessories-wise, I always carry a few extra batteries, a small LED panel for fill light during golden hour portraits, and a rain cover — Chiang Rai\'s weather can change in minutes.',
+            'For lenses, I keep it simple: a sigma 16-50mm kitlens for street work (it forces you to move and compose with your feet), and a sigma 56mm f/1.4 for portraits and low-light situations, and for zoom I might have to buy it for later.',
+            'Accessories-wise, I always carry a few extra batteries, a ND filter for long exposure shots, and a rain cover — Chiang Rai\'s weather can change in minutes.',
             'My philosophy with gear is this: the best camera is the one you have with you. Don\'t let equipment anxiety stop you from shooting. Master what you have, then upgrade when your skills outgrow your tools.',
         ],
     },
