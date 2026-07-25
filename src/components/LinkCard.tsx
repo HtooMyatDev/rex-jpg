@@ -14,7 +14,7 @@ const LinkCard = () => {
                 <p className='font-sans text-sm sm:text-base text-[var(--text-secondary)]'>Also a</p>
                 <h2 className='text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-[var(--text)]'>Software Developer</h2>
             </div>
-            <BlackButton text="Check Out Here" href="https://github.com/HtooMyatDev" />
+            <BlackButton text="Check Out Here" href="https://portfolio-developer-ten-pied.vercel.app/" />
         </motion.div>
     )
 }
