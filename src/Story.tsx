@@ -2,7 +2,6 @@ import { motion } from "framer-motion";
 import Footer from "./components/Footer";
 
 import { useSEO } from "./hooks/useSEO";
-import { useLightbox } from "./context/LightboxContext";
 import myPhoto from "./assets/profile/myPhoto.jpg";
 
 interface ExperienceItem {
@@ -91,62 +90,48 @@ const Story = () => {
     title: "My Story",
     description: "Learn about my journey as a photographer living in Thailand.",
   });
-  const { openLightbox } = useLightbox();
 
   return (
     <main className="flex flex-col gap-12 sm:gap-16 md:gap-20">
-      <header className="px-6 sm:px-12 md:px-20 lg:mx-35 flex flex-col justify-center items-center gap-10 sm:gap-12 md:gap-15 pt-6 sm:pt-10">
+      <header className="px-6 sm:px-12 md:px-20 lg:px-24 lg:mx-35 pt-8 sm:pt-10 flex flex-col gap-6">
         {/* Heading */}
-        <motion.h1
-          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-center leading-[1.08] text-[var(--text)]"
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          transition={{ duration: 0.7, ease: "easeOut" }}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
         >
-          <span className="text-[var(--accent)]">About me,</span> a
-          <br />
-          Photographer living
-          <br />
-          in Chiang Rai, Thailand.
-        </motion.h1>
-
-        {/* Bio paragraph */}
-        <motion.p
-          className="text-center text-sm sm:text-base md:text-lg max-w-2xl font-sans text-[var(--text-secondary)]"
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          transition={{ duration: 0.7, ease: "easeOut", delay: 0.2 }}
-        >
-          Capturing life's fleeting moments through my lens, I specialize in
-          creating vivid narratives that blend Thailand's rich cultural tapestry
-          with contemporary visual storytelling. With over (1) year of
-          experience, I've had the privilege of working with diverse clients,
-          from local businesses to school organizations, always striving to
-          capture the essence of every moment.
-        </motion.p>
+          <p className="text-[var(--accent)] uppercase tracking-widest text-xs font-mono mb-3">
+            Meet Htoo Myat Aung
+          </p>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.08] text-[var(--text)]">
+            <span className="text-[var(--accent)]">A Photographer.</span>
+          </h1>
+          <h1 className="leading-[1.08] text-[var(--text)]">
+            living in Chiang Rai.
+          </h1>
+        </motion.div>
 
         {/* Hero image */}
-        <motion.figure
-          className="w-full overflow-hidden relative group cursor-pointer"
-          variants={fadeIn}
-          initial="hidden"
-          animate="visible"
-          transition={{ duration: 1, ease: "easeOut", delay: 0.4 }}
-          onClick={() => openLightbox(myPhoto)}
-        >
-          <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none" />
-          <motion.img
-            src={myPhoto}
-            className="w-full h-48 sm:h-72 md:h-[500px] lg:h-[750px] object-cover"
-            alt="Photographer"
-            loading="lazy"
-            initial={{ scale: 1.06 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 1.2, ease: "easeOut", delay: 0.4 }}
-          />
-        </motion.figure>
+        <div className="flex gap-5 ">
+          <motion.figure
+            className="w-full overflow-hidden relative group cursor-pointer"
+            variants={fadeIn}
+            initial="hidden"
+            animate="visible"
+            transition={{ duration: 1, ease: "easeOut", delay: 0.4 }}
+          >
+            <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none" />
+            <motion.img
+              src={myPhoto}
+              className="w-full h-48 sm:h-72 md:h-[500px] lg:h-[750px] object-cover"
+              alt="Photographer"
+              loading="lazy"
+              initial={{ scale: 1.06 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 1.2, ease: "easeOut", delay: 0.4 }}
+            />
+          </motion.figure>
+        </div>
       </header>
 
       <section className="px-6 sm:px-12 md:px-20 lg:mx-35 flex flex-col gap-8 sm:gap-10">
