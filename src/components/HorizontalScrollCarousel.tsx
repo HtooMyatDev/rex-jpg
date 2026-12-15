@@ -142,7 +142,13 @@ const HorizontalScrollCarousel = () => {
               },
             }}
           >
-            More on Gallery
+            More on{" "}
+            <a
+              href="/Gallery"
+              className="hover:underline hover:text-(--accent) "
+            >
+              Gallery
+            </a>
           </motion.h1>
           <motion.div
             className="bg-[var(--accent)] shrink-0 mb-[0.15em]"
