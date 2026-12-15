@@ -1,0 +1,20 @@
+{
+  "title": "Portrait",
+  "order": 1,
+  "description": "Intimate character studies shaped by natural light and quiet expressions.",
+  "photos": {
+    "01-blurry-nights.jpg": {
+      "label": "Blurry Nights",
+      "camera": "Sony Zve-10",
+      "lens": "Sony 16-50mm kitlens",
+      "focal": "50mm",
+      "aperture": "f/1.8",
+      "iso": "ISO 400",
+      "shutter": "1/125s",
+      "story": "A portrait session exploring light and shadow. The subject's expression was captured during a quiet, contemplative moment between posed shots — often the most authentic frames come from these in-between moments."
+    },
+    "02-melody.jpg": {
+      "label": "Melody"
+    }
+  }
+}

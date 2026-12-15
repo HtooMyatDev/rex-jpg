@@ -18,7 +18,7 @@ const setMeta = (attr: string, key: string, content: string) => {
     }
 };
 
-const DEFAULT_IMAGE = 'https://res.cloudinary.com/dcyo7uz2m/image/upload/q_auto,f_auto/Date3';
+const DEFAULT_IMAGE = '/Date3.jpg';
 
 export const useSEO = ({ title, description, image }: SEOProps) => {
     useEffect(() => {

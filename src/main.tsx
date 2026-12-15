@@ -13,7 +13,6 @@ import Services from './Services.tsx';
 import Blog from './Blog.tsx';
 import BlogPost from './BlogPost.tsx';
 import PhotoDetail from './PhotoDetail.tsx';
-import { ThemeProvider } from './context/ThemeContext.tsx';
 
 
 const router = createBrowserRouter([
@@ -67,8 +66,6 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
-        <ThemeProvider>
-            <RouterProvider router={router} />
-        </ThemeProvider>
+        <RouterProvider router={router} />
     </StrictMode>
 )

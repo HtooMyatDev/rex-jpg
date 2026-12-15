@@ -1,16 +1,15 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Link } from 'react-router'
-import { galleryItems } from './assets/images/index.js'
+import { Link, useSearchParams } from 'react-router'
+import {
+    galleryItems,
+    photoFolders,
+    getFolderBySlug,
+    type PhotoItem,
+    type PhotoFolder,
+} from './lib/photos'
 import Footer from './components/Footer'
 import { useSEO } from './hooks/useSEO'
-
-interface GalleryItem {
-    id: number
-    image: string
-    category: string
-    label: string
-}
 
 // ── Lightbox ──────────────────────────────────────────────────────────────────
 const Lightbox = ({
@@ -20,13 +19,13 @@ const Lightbox = ({
     onPrev,
     onNext,
 }: {
-    item: GalleryItem
-    items: GalleryItem[]
+    item: PhotoItem
+    items: PhotoItem[]
     onClose: () => void
     onPrev: () => void
     onNext: () => void
 }) => {
-    const currentIndex = items.findIndex(i => i.id === item.id)
+    const currentIndex = items.findIndex((i) => i.id === item.id)
 
     useEffect(() => {
         const handler = (e: KeyboardEvent) => {
@@ -50,14 +49,14 @@ const Lightbox = ({
             {/* Top bar */}
             <div
                 className="flex items-center justify-between px-6 py-4 shrink-0"
-                onClick={e => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
             >
-                <div className="text-white/50 text-xs uppercase tracking-widest">
-                    {item.category} — {currentIndex + 1} / {items.length}
+                <div className="text-white/60 text-xs uppercase tracking-widest font-mono">
+                    {item.folder} — {currentIndex + 1} / {items.length}
                 </div>
                 <button
                     onClick={onClose}
-                    className="text-white/60 hover:text-white transition-colors text-xs uppercase tracking-widest cursor-pointer"
+                    className="text-white/70 hover:text-white transition-colors text-xs uppercase tracking-widest font-mono cursor-pointer"
                 >
                     Close ✕
                 </button>
@@ -66,12 +65,12 @@ const Lightbox = ({
             {/* Image area */}
             <div
                 className="flex-1 flex items-center justify-center relative px-4 sm:px-16 min-h-0"
-                onClick={e => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
             >
                 {/* Prev */}
                 <button
                     onClick={onPrev}
-                    className="absolute left-4 sm:left-6 text-white/50 hover:text-white transition-colors text-2xl cursor-pointer select-none z-10"
+                    className="absolute left-4 sm:left-6 text-white/60 hover:text-white transition-colors text-2xl font-mono cursor-pointer select-none z-10"
                     aria-label="Previous"
                 >
                     ←
@@ -94,7 +93,7 @@ const Lightbox = ({
                 {/* Next */}
                 <button
                     onClick={onNext}
-                    className="absolute right-4 sm:right-6 text-white/50 hover:text-white transition-colors text-2xl cursor-pointer select-none z-10"
+                    className="absolute right-4 sm:right-6 text-white/60 hover:text-white transition-colors text-2xl font-mono cursor-pointer select-none z-10"
                     aria-label="Next"
                 >
                     →
@@ -104,43 +103,152 @@ const Lightbox = ({
             {/* Caption */}
             <div
                 className="shrink-0 px-6 py-4 text-center"
-                onClick={e => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
             >
-                <p className="text-white/70 text-xs sm:text-sm">{item.label}</p>
+                <p className="text-white/80 text-xs sm:text-sm font-sans">{item.label}</p>
             </div>
         </motion.div>
     )
 }
 
+// ── Photo Hover Overlay ───────────────────────────────────────────────────────
+const PhotoOverlay = ({
+    item,
+    fromAllPhotos,
+    compact = false,
+}: {
+    item: PhotoItem
+    fromAllPhotos: boolean
+    compact?: boolean
+}) => (
+    <>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+        <div
+            className={`absolute opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-start ${
+                compact
+                    ? 'bottom-3 left-3 sm:bottom-4 sm:left-4 gap-0.5'
+                    : 'bottom-4 left-4 sm:bottom-6 sm:left-6 gap-1'
+            }`}
+        >
+            <div>
+                <span className="text-white/70 text-[10px] sm:text-xs uppercase tracking-widest font-mono block">
+                    {item.folder}
+                </span>
+                <span
+                    className={`text-white font-display tracking-tight ${
+                        compact ? 'text-sm sm:text-base' : 'text-base sm:text-xl'
+                    }`}
+                >
+                    {item.label}
+                </span>
+            </div>
+            <Link
+                to={`/Gallery/${item.id}`}
+                state={{ fromAllPhotos }}
+                onClick={(e) => e.stopPropagation()}
+                className={`text-white/90 font-mono text-[10px] uppercase tracking-[0.2em] hover:text-white hover:opacity-75 transition-opacity ${
+                    compact ? 'mt-0.5' : 'mt-1'
+                }`}
+            >
+                View Details →
+            </Link>
+        </div>
+    </>
+)
+
+// ── Folder Card Grid ──────────────────────────────────────────────────────────
+const FolderGrid = ({
+    folders,
+    onOpenFolder,
+}: {
+    folders: PhotoFolder[]
+    onOpenFolder: (slug: string) => void
+}) => (
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
+        {folders.map((folder, idx) => {
+            const countLabel = `${String(folder.photos.length).padStart(2, '0')} ${
+                folder.photos.length === 1 ? 'photo' : 'photos'
+            }`
+
+            return (
+                <motion.button
+                    key={folder.slug}
+                    type="button"
+                    onClick={() => onOpenFolder(folder.slug)}
+                    className="group text-left flex flex-col gap-4 cursor-pointer focus:outline-none"
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.1 }}
+                    transition={{ duration: 0.45, delay: Math.min(idx * 0.06, 0.3) }}
+                >
+                    {/* Stacked print / folder visual container */}
+                    <div className="relative pt-2 pr-2 w-full">
+                        {/* Back folder sheet layer */}
+                        <div
+                            aria-hidden="true"
+                            className="absolute top-0 right-0 bottom-2 left-2 border border-[var(--border)] bg-[var(--bg-tint)] transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+                        />
+                        {/* Cover frame */}
+                        <div className="relative aspect-[4/3] w-full overflow-hidden border border-[var(--border)] bg-[var(--card-bg)]">
+                            <img
+                                src={folder.coverImage}
+                                alt={folder.name}
+                                loading="lazy"
+                                className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.03]"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity duration-300 pointer-events-none" />
+                            <div className="absolute top-3 left-3 px-2.5 py-1 bg-[var(--navy-dark)]/75 text-white text-[10px] uppercase tracking-widest font-mono backdrop-blur-sm">
+                                {String(idx + 1).padStart(2, '0')} · {countLabel}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Folder info */}
+                    <div className="flex flex-col gap-1.5">
+                        <h2 className="text-xl sm:text-2xl text-[var(--text)] group-hover:text-[var(--accent)] transition-colors duration-200">
+                            {folder.name}
+                        </h2>
+                        {folder.description && (
+                            <p className="text-sm text-[var(--text-secondary)] font-sans leading-relaxed">
+                                {folder.description}
+                            </p>
+                        )}
+                        <span className="text-xs uppercase tracking-widest text-[var(--accent)] font-mono mt-1 group-hover:tracking-[0.2em] transition-all duration-300">
+                            Open folder →
+                        </span>
+                    </div>
+                </motion.button>
+            )
+        })}
+    </div>
+)
+
 // ── Editorial Grid ────────────────────────────────────────────────────────────
-// Pattern: big | small+small | big (left) + small (right) | repeats
+// Pattern: big | small+small | big (left) + two small (right) | repeats
 const GalleryGrid = ({
     items,
+    fromAllPhotos,
     onSelect,
 }: {
-    items: GalleryItem[]
-    onSelect: (item: GalleryItem) => void
+    items: PhotoItem[]
+    fromAllPhotos: boolean
+    onSelect: (item: PhotoItem) => void
 }) => {
-    // Build layout chunks: each "block" is one of three patterns
-    // Pattern A: 1 full-width image
-    // Pattern B: 2 images side-by-side (equal)
-    // Pattern C: 1 large left + 1 small right stacked (or reversed)
-    const blocks: GalleryItem[][] = []
+    const blocks: PhotoItem[][] = []
     let i = 0
-    let pattern = 0 // cycles through layout types
+    let pattern = 0
     while (i < items.length) {
         const remaining = items.length - i
         if (pattern % 3 === 0 && remaining >= 1) {
-            blocks.push([items[i]])       // full-width
+            blocks.push([items[i]])
             i += 1
         } else if (pattern % 3 === 1 && remaining >= 2) {
-            blocks.push([items[i], items[i + 1]])  // two equal
+            blocks.push([items[i], items[i + 1]])
             i += 2
         } else if (pattern % 3 === 2 && remaining >= 3) {
-            blocks.push([items[i], items[i + 1], items[i + 2]])  // editorial trio
+            blocks.push([items[i], items[i + 1], items[i + 2]])
             i += 3
         } else {
-            // flush remaining as two-column
             blocks.push(items.slice(i))
             break
         }
@@ -151,7 +259,6 @@ const GalleryGrid = ({
         <div className="flex flex-col gap-3 sm:gap-4">
             {blocks.map((block, bi) => {
                 if (block.length === 1) {
-                    // Full width
                     return (
                         <motion.div
                             key={block[0].id}
@@ -168,19 +275,12 @@ const GalleryGrid = ({
                                 loading="lazy"
                                 className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
                             />
-                            <div className="absolute bottom-4 left-5 sm:bottom-6 sm:left-7 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-start gap-1">
-                                <div>
-                                    <span className="text-white/60 text-xs uppercase tracking-widest block">{block[0].category}</span>
-                                    <span className="text-white text-sm sm:text-base">{block[0].label}</span>
-                                </div>
-                                <Link to={`/Gallery/${block[0].id}`} onClick={(e) => e.stopPropagation()} className="text-white text-[10px] uppercase tracking-[0.2em] hover:opacity-70 transition-opacity mt-1">View Details →</Link>
-                            </div>
+                            <PhotoOverlay item={block[0]} fromAllPhotos={fromAllPhotos} />
                         </motion.div>
                     )
                 }
 
                 if (block.length === 2) {
-                    // Two equal columns
                     return (
                         <div key={`block-${bi}`} className="grid grid-cols-2 gap-3 sm:gap-4">
                             {block.map((item, idx) => (
@@ -199,20 +299,13 @@ const GalleryGrid = ({
                                         loading="lazy"
                                         className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
                                     />
-                                    <div className="absolute bottom-4 left-4 sm:bottom-5 sm:left-5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-start gap-1">
-                                        <div>
-                                            <span className="text-white/60 text-xs uppercase tracking-widest block">{item.category}</span>
-                                            <span className="text-white text-sm">{item.label}</span>
-                                        </div>
-                                        <Link to={`/Gallery/${item.id}`} onClick={(e) => e.stopPropagation()} className="text-white text-[10px] uppercase tracking-[0.2em] hover:opacity-70 transition-opacity mt-1">View Details →</Link>
-                                    </div>
+                                    <PhotoOverlay item={item} fromAllPhotos={fromAllPhotos} />
                                 </motion.div>
                             ))}
                         </div>
                     )
                 }
 
-                // Editorial trio: large left + two stacked right
                 return (
                     <div key={`block-${bi}`} className="grid grid-cols-2 gap-3 sm:gap-4">
                         <motion.div
@@ -229,13 +322,7 @@ const GalleryGrid = ({
                                 loading="lazy"
                                 className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
                             />
-                            <div className="absolute bottom-4 left-4 sm:bottom-5 sm:left-5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-start gap-1">
-                                <div>
-                                    <span className="text-white/60 text-xs uppercase tracking-widest block">{block[0].category}</span>
-                                    <span className="text-white text-sm">{block[0].label}</span>
-                                </div>
-                                <Link to={`/Gallery/${block[0].id}`} onClick={(e) => e.stopPropagation()} className="text-white text-[10px] uppercase tracking-[0.2em] hover:opacity-70 transition-opacity mt-1">View Details →</Link>
-                            </div>
+                            <PhotoOverlay item={block[0]} fromAllPhotos={fromAllPhotos} />
                         </motion.div>
 
                         <div className="flex flex-col gap-3 sm:gap-4">
@@ -256,13 +343,11 @@ const GalleryGrid = ({
                                         loading="lazy"
                                         className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
                                     />
-                                    <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-start gap-0.5">
-                                        <div>
-                                            <span className="text-white/60 text-xs uppercase tracking-widest block">{item.category}</span>
-                                            <span className="text-white text-xs sm:text-sm">{item.label}</span>
-                                        </div>
-                                        <Link to={`/Gallery/${item.id}`} onClick={(e) => e.stopPropagation()} className="text-white text-[10px] uppercase tracking-[0.2em] hover:opacity-70 transition-opacity mt-0.5">View Details →</Link>
-                                    </div>
+                                    <PhotoOverlay
+                                        item={item}
+                                        fromAllPhotos={fromAllPhotos}
+                                        compact
+                                    />
                                 </motion.div>
                             ))}
                         </div>
@@ -274,33 +359,65 @@ const GalleryGrid = ({
 }
 
 // ── Gallery Page ──────────────────────────────────────────────────────────────
-const CATEGORIES = ['All', ...Array.from(new Set((galleryItems as GalleryItem[]).map((i: GalleryItem) => i.category)))]
-
 const Gallery = () => {
-    useSEO({ title: "Selected Works", description: "Explore the selected photography works and projects by Htoo Myat Aung." });
-    const [selected, setSelected] = useState<GalleryItem | null>(null)
-    const [activeCategory, setActiveCategory] = useState('All')
+    const [searchParams, setSearchParams] = useSearchParams()
+    const folderSlug = searchParams.get('folder')
+    const showAll = searchParams.get('view') === 'all'
+    const activeFolder = folderSlug ? getFolderBySlug(folderSlug) : undefined
+    const isFoldersView = !activeFolder && !showAll
 
-    const filtered: GalleryItem[] = activeCategory === 'All'
-        ? galleryItems
-        : galleryItems.filter((i: GalleryItem) => i.category === activeCategory)
+    useSEO({
+        title: activeFolder ? `${activeFolder.name} — Selected Works` : 'Selected Works',
+        description:
+            activeFolder?.description ??
+            'Explore the selected photography folders and works by Htoo Myat Aung.',
+    })
+
+    const [selected, setSelected] = useState<PhotoItem | null>(null)
+
+    const displayedPhotos: PhotoItem[] = useMemo(
+        () =>
+            activeFolder
+                ? activeFolder.photos
+                : showAll
+                  ? galleryItems
+                  : [],
+        [activeFolder, showAll]
+    )
+
+    const handleOpenFolders = () => {
+        setSelected(null)
+        setSearchParams({})
+    }
+
+    const handleOpenAll = () => {
+        setSelected(null)
+        setSearchParams({ view: 'all' })
+    }
+
+    const handleOpenFolder = (slug: string) => {
+        setSelected(null)
+        setSearchParams({ folder: slug })
+    }
 
     const handlePrev = useCallback(() => {
-        if (!selected) return
-        const idx = filtered.findIndex(i => i.id === selected.id)
-        setSelected(filtered[(idx - 1 + filtered.length) % filtered.length])
-    }, [selected, filtered])
+        if (!selected || displayedPhotos.length === 0) return
+        const idx = displayedPhotos.findIndex((i) => i.id === selected.id)
+        setSelected(displayedPhotos[(idx - 1 + displayedPhotos.length) % displayedPhotos.length])
+    }, [selected, displayedPhotos])
 
     const handleNext = useCallback(() => {
-        if (!selected) return
-        const idx = filtered.findIndex(i => i.id === selected.id)
-        setSelected(filtered[(idx + 1) % filtered.length])
-    }, [selected, filtered])
+        if (!selected || displayedPhotos.length === 0) return
+        const idx = displayedPhotos.findIndex((i) => i.id === selected.id)
+        setSelected(displayedPhotos[(idx + 1) % displayedPhotos.length])
+    }, [selected, displayedPhotos])
 
     // Lock body scroll when lightbox is open
     useEffect(() => {
         document.body.style.overflow = selected ? 'hidden' : ''
-        return () => { document.body.style.overflow = '' }
+        return () => {
+            document.body.style.overflow = ''
+        }
     }, [selected])
 
     return (
@@ -312,47 +429,142 @@ const Gallery = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5 }}
                 >
-                    <p className="text-[var(--accent)] uppercase tracking-widest text-xs mb-3">Portfolio</p>
-                    <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-tight text-[var(--text)]">
+                    <p className="text-[var(--accent)] uppercase tracking-widest text-xs font-mono mb-3">
+                        Portfolio
+                    </p>
+                    <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.08] text-[var(--text)]">
                         <span className="text-[var(--accent)]">Selected</span> works.
                     </h1>
                 </motion.div>
 
-                {/* Category filter */}
+                {/* View switcher / Folder breadcrumb */}
                 <motion.div
-                    className="flex flex-wrap gap-3 sm:gap-4 border-b border-[var(--border)] pb-4"
+                    className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-4"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.5, delay: 0.15 }}
                 >
-                    {CATEGORIES.map(cat => (
+                    <div className="flex flex-wrap items-center gap-4 sm:gap-6">
                         <button
-                            key={cat}
-                            onClick={() => setActiveCategory(cat)}
-                            className={`text-xs uppercase tracking-widest pb-1 transition-colors duration-200 cursor-pointer
-                                ${activeCategory === cat
-                                    ? 'text-[var(--text)] border-b border-[var(--accent)]'
-                                    : 'text-[var(--accent)] hover:text-[var(--text)]'
+                            onClick={handleOpenFolders}
+                            className={`text-xs uppercase tracking-widest font-mono pb-1 transition-colors duration-200 cursor-pointer
+                                ${
+                                    isFoldersView
+                                        ? 'text-[var(--text)] border-b border-[var(--accent)]'
+                                        : 'text-[var(--accent)] hover:text-[var(--text)]'
                                 }`}
                         >
-                            {cat}
+                            {activeFolder
+                                ? '← All Folders'
+                                : `Folders (${photoFolders.length})`}
                         </button>
-                    ))}
+
+                        <button
+                            onClick={handleOpenAll}
+                            className={`text-xs uppercase tracking-widest font-mono pb-1 transition-colors duration-200 cursor-pointer
+                                ${
+                                    showAll && !activeFolder
+                                        ? 'text-[var(--text)] border-b border-[var(--accent)]'
+                                        : 'text-[var(--accent)] hover:text-[var(--text)]'
+                                }`}
+                        >
+                            All Photos ({galleryItems.length})
+                        </button>
+
+                        {!isFoldersView && (
+                            <div className="flex flex-wrap items-center gap-3 sm:gap-4 w-full md:w-auto pt-2 md:pt-0 md:pl-4 border-t md:border-t-0 md:border-l border-[var(--border)]">
+                                {photoFolders.map((folder) => (
+                                    <button
+                                        key={folder.slug}
+                                        onClick={() => handleOpenFolder(folder.slug)}
+                                        className={`text-xs uppercase tracking-widest font-mono pb-1 transition-colors duration-200 cursor-pointer
+                                            ${
+                                                activeFolder?.slug === folder.slug
+                                                    ? 'text-[var(--text)] border-b border-[var(--accent)]'
+                                                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                                            }`}
+                                    >
+                                        {folder.name}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </motion.div>
+
+                {/* Active Folder Heading */}
+                {activeFolder && (
+                    <motion.div
+                        key={activeFolder.slug}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.3 }}
+                        className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-1"
+                    >
+                        <div className="flex flex-col gap-1.5">
+                            <h2 className="text-3xl sm:text-4xl text-[var(--text)]">
+                                {activeFolder.name}
+                            </h2>
+                            {activeFolder.description && (
+                                <p className="text-sm sm:text-base text-[var(--text-secondary)] font-sans max-w-2xl">
+                                    {activeFolder.description}
+                                </p>
+                            )}
+                        </div>
+                        <span className="text-xs uppercase tracking-widest text-[var(--text-muted)] font-mono shrink-0">
+                            {String(activeFolder.photos.length).padStart(2, '0')}{' '}
+                            {activeFolder.photos.length === 1 ? 'photo' : 'photos'}
+                        </span>
+                    </motion.div>
+                )}
             </header>
 
-            {/* Grid */}
+            {/* Content */}
             <main className="px-6 sm:px-10 md:px-16 lg:px-24">
                 <AnimatePresence mode="wait">
-                    <motion.div
-                        key={activeCategory}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.3 }}
-                    >
-                        <GalleryGrid items={filtered} onSelect={setSelected} />
-                    </motion.div>
+                    {isFoldersView ? (
+                        <motion.div
+                            key="folders"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.25 }}
+                        >
+                            {photoFolders.length > 0 ? (
+                                <FolderGrid
+                                    folders={photoFolders}
+                                    onOpenFolder={handleOpenFolder}
+                                />
+                            ) : (
+                                <div className="py-16 text-center border border-dashed border-[var(--border)]">
+                                    <p className="font-display text-2xl text-[var(--text)] mb-2">
+                                        No photo folders found
+                                    </p>
+                                    <p className="font-sans text-sm text-[var(--text-secondary)]">
+                                        Add images inside subfolders under{' '}
+                                        <code className="font-mono text-xs">
+                                            src/assets/photos/&lt;folder&gt;/
+                                        </code>
+                                        .
+                                    </p>
+                                </div>
+                            )}
+                        </motion.div>
+                    ) : (
+                        <motion.div
+                            key={activeFolder?.slug ?? 'all'}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.3 }}
+                        >
+                            <GalleryGrid
+                                items={displayedPhotos}
+                                fromAllPhotos={showAll && !activeFolder}
+                                onSelect={setSelected}
+                            />
+                        </motion.div>
+                    )}
                 </AnimatePresence>
             </main>
 
@@ -363,7 +575,7 @@ const Gallery = () => {
                 {selected && (
                     <Lightbox
                         item={selected}
-                        items={filtered}
+                        items={displayedPhotos}
                         onClose={() => setSelected(null)}
                         onPrev={handlePrev}
                         onNext={handleNext}

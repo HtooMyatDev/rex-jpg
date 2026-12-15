@@ -14,10 +14,6 @@
     mask-image: radial-gradient(ellipse 100% 60% at 50% 0%, #000 65%, transparent 105%);
 }
 
-[data-theme="dark"] .grid-background {
-    background-image: radial-gradient(circle, #4a7fcf25 1px, transparent 1px);
-}
-
 @media (max-width: 768px) {
     .grid-background {
         -webkit-mask-image: radial-gradient(ellipse 120% 70% at 50% 0%, #000 60%, transparent 100%);

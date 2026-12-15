@@ -15,7 +15,7 @@ const NotFound = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, ease: "easeOut" }}
                 >
-                    <h1 className="text-[clamp(60px,15vw,150px)] leading-none text-[var(--accent)] font-serif opacity-20">
+                    <h1 className="text-[clamp(60px,15vw,150px)] leading-none text-[var(--accent)] font-display font-semibold opacity-20">
                         404
                     </h1>
                     <h2 className="text-3xl sm:text-4xl md:text-5xl mt-4 mb-6 text-[var(--text)]">

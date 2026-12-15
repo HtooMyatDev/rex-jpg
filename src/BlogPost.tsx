@@ -57,7 +57,7 @@ const BlogPost = () => {
                 {/* Back button */}
                 <Link
                     to="/Blog"
-                    className="absolute top-6 left-6 sm:top-8 sm:left-8 text-white/70 hover:text-white text-xs uppercase tracking-widest font-sans transition-colors duration-200 flex items-center gap-2"
+                    className="absolute top-6 left-6 sm:top-8 sm:left-8 text-white/70 hover:text-white text-xs uppercase tracking-widest font-mono transition-colors duration-200 flex items-center gap-2"
                 >
                     ← Back to Journal
                 </Link>
@@ -73,7 +73,7 @@ const BlogPost = () => {
                     transition={{ duration: 0.6, delay: 0.2 }}
                 >
                     {/* Meta */}
-                    <div className="flex flex-wrap items-center gap-3 text-xs font-sans">
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
                         <span className="px-3 py-1 bg-[var(--accent)] text-white uppercase tracking-widest">
                             {post.category}
                         </span>
@@ -83,7 +83,7 @@ const BlogPost = () => {
                     </div>
 
                     {/* Title */}
-                    <h1 className="text-3xl sm:text-4xl md:text-5xl leading-tight text-[var(--text)]">
+                    <h1 className="text-3xl sm:text-4xl md:text-5xl leading-[1.1] text-[var(--text)]">
                         {post.title}
                     </h1>
 
@@ -109,8 +109,8 @@ const BlogPost = () => {
             <nav className="px-6 sm:px-12 md:px-20 lg:px-40 xl:px-60 border-t border-[var(--border)] pt-8 grid grid-cols-2 gap-8">
                 {prevPost ? (
                     <Link to={`/Blog/${prevPost.slug}`} className="group flex flex-col gap-1">
-                        <span className="text-xs uppercase tracking-widest text-[var(--text-muted)] font-sans">← Previous</span>
-                        <span className="text-sm sm:text-base text-[var(--text)] group-hover:text-[var(--accent)] transition-colors duration-200">
+                        <span className="text-xs uppercase tracking-widest text-[var(--text-muted)] font-mono">← Previous</span>
+                        <span className="font-display text-base sm:text-lg text-[var(--text)] group-hover:text-[var(--accent)] transition-colors duration-200">
                             {prevPost.title}
                         </span>
                     </Link>
@@ -118,8 +118,8 @@ const BlogPost = () => {
 
                 {nextPost ? (
                     <Link to={`/Blog/${nextPost.slug}`} className="group flex flex-col gap-1 text-right ml-auto">
-                        <span className="text-xs uppercase tracking-widest text-[var(--text-muted)] font-sans">Next →</span>
-                        <span className="text-sm sm:text-base text-[var(--text)] group-hover:text-[var(--accent)] transition-colors duration-200">
+                        <span className="text-xs uppercase tracking-widest text-[var(--text-muted)] font-mono">Next →</span>
+                        <span className="font-display text-base sm:text-lg text-[var(--text)] group-hover:text-[var(--accent)] transition-colors duration-200">
                             {nextPost.title}
                         </span>
                     </Link>
