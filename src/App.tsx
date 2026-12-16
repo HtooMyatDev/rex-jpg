@@ -1,4 +1,5 @@
 import NavBar from "./components/NavBar";
+import ScrollToTop from "./components/ScrollToTop";
 import { Outlet, useLocation } from "react-router";
 import { motion, AnimatePresence, MotionConfig, useScroll, useSpring } from "motion/react";
 
@@ -21,7 +22,10 @@ function App() {
           style={{ scaleX }}
         />
         <NavBar />
-        <AnimatePresence mode="wait">
+        <AnimatePresence
+          mode="wait"
+          onExitComplete={() => window.scrollTo({ top: 0, behavior: "instant" })}
+        >
           <motion.main
             key={location.pathname}
             initial={{ opacity: 0, y: 20 }}
@@ -29,6 +33,7 @@ function App() {
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.4, ease: "easeInOut" }}
           >
+            <ScrollToTop />
             <Outlet />
           </motion.main>
         </AnimatePresence>

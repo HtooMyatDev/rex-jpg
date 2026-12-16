@@ -1,0 +1,18 @@
+{
+  "title": "Mon Jam",
+  "description": "A bike trip to Chiang Mai in December 2026",
+  "cover": "01-chiang-mai-city.jpg",
+  "order": 6,
+  "photos": {
+    "01-chiang-mai-city.jpg": {
+      "label": "Chiang Mai City",
+      "story": "Afternoon light at the old city.",
+      "camera": "Sony ZV-E10",
+      "lens": "Sigma 56mm f/1.4",
+      "focal": "56mm",
+      "aperture": "f/1.8",
+      "iso": "ISO 200",
+      "shutter": "1/640s"
+    }
+  }
+}

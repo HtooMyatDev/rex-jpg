@@ -16,7 +16,7 @@ import { useSEO } from "./hooks/useSEO";
 
 const Home = () => {
   useSEO({
-    title: "Photography Portfolio",
+    title: "Home",
     description:
       "Portfolio of Htoo Myat Aung, specializing in portrait, street, and documentary photography.",
   });

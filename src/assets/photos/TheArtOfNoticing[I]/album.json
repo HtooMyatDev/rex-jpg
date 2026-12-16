@@ -1,0 +1,25 @@
+{
+  "title": "The Art of Noticing I",
+  "order": 5,
+  "description": "My personal album throughout the study period at MFU.",
+  "photos": {
+    "04-the-art-of-noticing-v1-i.jpg": {
+      "label": "The Art of Noticing V1 (I)"
+    },
+    "05-the-art-of-noticing-v1-ii.jpg": {
+      "label": "The Art of Noticing V1 (II)"
+    },
+    "06-the-art-of-noticing-v1-iii.jpg": {
+      "label": "The Art of Noticing V1 (III)"
+    },
+    "07-the-art-of-noticing-v1-iv.jpg": {
+      "label": "The Art of Noticing V1 (IV)"
+    },
+    "08-the-art-of-noticing-v1-v.jpg": {
+      "label": "The Art of Noticing V1 (V)"
+    },
+    "09-the-art-of-noticing-v1-vi.jpg": {
+      "label": "The Art of Noticing V1 (VI)"
+    }
+  }
+}

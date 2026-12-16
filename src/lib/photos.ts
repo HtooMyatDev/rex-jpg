@@ -282,26 +282,47 @@ const buildGallery = (): {
 
     featuredEntries.sort((a, b) => a.order - b.order)
 
-    const carouselSource =
-        featuredEntries.length > 0
-            ? featuredEntries.map((entry, idx) => ({
-                  id: entry.item.id,
-                  number: String(idx + 1).padStart(2, '0'),
-                  color:
-                      entry.meta.color ??
-                      DEFAULT_CAROUSEL_COLORS[idx % DEFAULT_CAROUSEL_COLORS.length],
-                  image: entry.item.image,
-                  category: entry.item.folder,
-                  label: entry.meta.label ?? entry.item.label,
-              }))
-            : allItems.slice(0, 4).map((item, idx) => ({
-                  id: item.id,
-                  number: String(idx + 1).padStart(2, '0'),
-                  color: DEFAULT_CAROUSEL_COLORS[idx % DEFAULT_CAROUSEL_COLORS.length],
-                  image: item.image,
-                  category: item.folder,
-                  label: item.label,
-              }))
+    const TARGET_CAROUSEL_COUNT = 10
+    const seenCarouselIds = new Set<string>()
+    const carouselSource: CarouselItem[] = []
+
+    for (const [idx, entry] of featuredEntries.entries()) {
+        seenCarouselIds.add(entry.item.id)
+        carouselSource.push({
+            id: entry.item.id,
+            number: String(idx + 1).padStart(2, '0'),
+            color:
+                entry.meta.color ??
+                DEFAULT_CAROUSEL_COLORS[idx % DEFAULT_CAROUSEL_COLORS.length],
+            image: entry.item.image,
+            category: entry.item.folder,
+            label: entry.item.label,
+        })
+    }
+
+    // Round-robin fill across folders so the curved WebGL arc spans diverse albums
+    let round = 0
+    while (carouselSource.length < TARGET_CAROUSEL_COUNT && folders.length > 0) {
+        let addedInRound = false
+        for (const folder of folders) {
+            const candidate = folder.photos[round]
+            if (!candidate || seenCarouselIds.has(candidate.id)) continue
+            seenCarouselIds.add(candidate.id)
+            const idx = carouselSource.length
+            carouselSource.push({
+                id: candidate.id,
+                number: String(idx + 1).padStart(2, '0'),
+                color: DEFAULT_CAROUSEL_COLORS[idx % DEFAULT_CAROUSEL_COLORS.length],
+                image: candidate.image,
+                category: candidate.folder,
+                label: candidate.label,
+            })
+            addedInRound = true
+            if (carouselSource.length >= TARGET_CAROUSEL_COUNT) break
+        }
+        if (!addedInRound) break
+        round += 1
+    }
 
     return { folders, allItems, carousel: carouselSource }
 }

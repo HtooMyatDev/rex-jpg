@@ -17,11 +17,14 @@ const NavBar = () => {
   });
 
   const isActive = (path: string) => {
-    if (path === "/") {
-      return location.pathname === "/" || location.pathname === "/Home";
+    const currentPath = location.pathname.toLowerCase();
+    const targetPath = path.toLowerCase();
+
+    if (targetPath === "/" || targetPath === "/home") {
+      return currentPath === "/" || currentPath === "/home";
     }
     return (
-      location.pathname === path || location.pathname.startsWith(path + "/")
+      currentPath === targetPath || currentPath.startsWith(`${targetPath}/`)
     );
   };
 

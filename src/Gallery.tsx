@@ -372,9 +372,7 @@ const Gallery = () => {
   const isFoldersView = !activeFolder && !showAll;
 
   useSEO({
-    title: activeFolder
-      ? `${activeFolder.name} — Selected Works`
-      : "Selected Works",
+    title: activeFolder ? `${activeFolder.name} — Gallery` : "Gallery",
     description:
       activeFolder?.description ??
       "Explore the selected photography folders and works by Htoo Myat Aung.",
