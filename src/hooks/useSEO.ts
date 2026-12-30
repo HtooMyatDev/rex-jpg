@@ -18,7 +18,7 @@ const setMeta = (attr: string, key: string, content: string) => {
     }
 };
 
-const DEFAULT_IMAGE = '/Date3.jpg';
+const DEFAULT_IMAGE = '/og-cover.jpg';
 
 export const useSEO = ({ title, description, image }: SEOProps) => {
     useEffect(() => {

@@ -1,19 +1,18 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { RouterProvider, createBrowserRouter, Navigate } from 'react-router'
+import Home from './Home.tsx'
 
-import { RouterProvider, createBrowserRouter, Navigate } from 'react-router';
-import Home from './Home.tsx';
-import Gallery from './Gallery.tsx'
-import Story from './Story.tsx';
-import Contact from './Contact.tsx';
-import NotFound from './NotFound.tsx';
-import Services from './Services.tsx';
-import Blog from './Blog.tsx';
-import BlogPost from './BlogPost.tsx';
-import PhotoDetail from './PhotoDetail.tsx';
-
+const Gallery = lazy(() => import('./Gallery.tsx'))
+const Story = lazy(() => import('./Story.tsx'))
+const Contact = lazy(() => import('./Contact.tsx'))
+const NotFound = lazy(() => import('./NotFound.tsx'))
+const Services = lazy(() => import('./Services.tsx'))
+const Blog = lazy(() => import('./Blog.tsx'))
+const BlogPost = lazy(() => import('./BlogPost.tsx'))
+const PhotoDetail = lazy(() => import('./PhotoDetail.tsx'))
 
 const router = createBrowserRouter([
     {

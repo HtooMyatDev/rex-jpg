@@ -1,4 +1,4 @@
-import { useScroll, useMotionValueEvent, motion } from "framer-motion";
+import { useScroll, useMotionValueEvent, motion } from "motion/react";
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 

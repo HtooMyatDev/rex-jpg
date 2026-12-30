@@ -1,4 +1,4 @@
-import { motion, type Variants } from "framer-motion";
+import { motion, type Variants } from "motion/react";
 import Footer from "./components/Footer";
 
 import { useSEO } from "./hooks/useSEO";

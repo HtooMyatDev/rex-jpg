@@ -4,7 +4,7 @@ import {
   useScroll,
   useSpring,
   useTransform,
-} from "framer-motion";
+} from "motion/react";
 
 import GridBackground from "./components/GridBackground";
 import Greeting from "./components/Greeting";

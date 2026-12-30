@@ -1,4 +1,4 @@
-import { motion, type Variants } from "framer-motion";
+import { motion, type Variants } from "motion/react";
 import { useRef, useState, type FormEvent } from "react";
 import emailjs from "@emailjs/browser";
 import Footer from "./components/Footer";

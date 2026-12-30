@@ -1,11 +1,12 @@
 import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import { lazy, Suspense, useRef } from "react";
-import { carouselItems } from "../lib/photos";
+import { usePhotos } from "../hooks/usePhotos";
 import { Link } from "react-router";
 
 const WebGLCurvedCarousel = lazy(() => import("./WebGLCurvedCarousel"));
 
 const HorizontalScrollCarousel = () => {
+  const { carouselItems, loading } = usePhotos();
   const introRef = useRef<HTMLElement>(null);
   const endingRef = useRef<HTMLElement>(null);
 
@@ -58,15 +59,21 @@ const HorizontalScrollCarousel = () => {
       </section>
 
       {/* Three.js / WebGL Concave Cylinder Gallery */}
-      <Suspense
-        fallback={
-          <div className="w-full h-[340px] sm:h-[430px] md:h-[520px] flex items-center justify-center font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
-            Loading gallery...
-          </div>
-        }
-      >
-        <WebGLCurvedCarousel items={carouselItems} />
-      </Suspense>
+      {loading || carouselItems.length === 0 ? (
+        <div className="w-full h-[340px] sm:h-[430px] md:h-[520px] flex items-center justify-center font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
+          {loading ? "Loading gallery..." : "No photos uploaded yet"}
+        </div>
+      ) : (
+        <Suspense
+          fallback={
+            <div className="w-full h-[340px] sm:h-[430px] md:h-[520px] flex items-center justify-center font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
+              Loading gallery...
+            </div>
+          }
+        >
+          <WebGLCurvedCarousel items={carouselItems} />
+        </Suspense>
+      )}
 
       {/* Ending Section */}
       <section

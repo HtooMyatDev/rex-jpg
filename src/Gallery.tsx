@@ -1,13 +1,8 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { Link, useSearchParams } from "react-router";
-import {
-  galleryItems,
-  photoFolders,
-  getFolderBySlug,
-  type PhotoItem,
-  type PhotoFolder,
-} from "./lib/photos";
+import { usePhotos } from "./hooks/usePhotos";
+import { type PhotoItem, type PhotoFolder } from "./lib/photos";
 import Footer from "./components/Footer";
 import { useSEO } from "./hooks/useSEO";
 
@@ -196,6 +191,7 @@ const FolderGrid = ({
                 src={folder.coverImage}
                 alt={folder.name}
                 loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.03]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity duration-300 pointer-events-none" />
@@ -272,9 +268,10 @@ const GalleryGrid = ({
               onClick={() => onSelect(block[0])}
             >
               <img
-                src={block[0].image}
+                src={block[0].thumbnail}
                 alt={block[0].label}
                 loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
               />
               <PhotoOverlay item={block[0]} fromAllPhotos={fromAllPhotos} />
@@ -299,9 +296,10 @@ const GalleryGrid = ({
                   onClick={() => onSelect(item)}
                 >
                   <img
-                    src={item.image}
+                    src={item.thumbnail}
                     alt={item.label}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
                   />
                   <PhotoOverlay item={item} fromAllPhotos={fromAllPhotos} />
@@ -322,9 +320,10 @@ const GalleryGrid = ({
               onClick={() => onSelect(block[0])}
             >
               <img
-                src={block[0].image}
+                src={block[0].thumbnail}
                 alt={block[0].label}
                 loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
               />
               <PhotoOverlay item={block[0]} fromAllPhotos={fromAllPhotos} />
@@ -343,9 +342,10 @@ const GalleryGrid = ({
                   onClick={() => onSelect(item)}
                 >
                   <img
-                    src={item.image}
+                    src={item.thumbnail}
                     alt={item.label}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
                   />
                   <PhotoOverlay
@@ -365,6 +365,8 @@ const GalleryGrid = ({
 
 // ── Gallery Page ──────────────────────────────────────────────────────────────
 const Gallery = () => {
+  const { photoFolders, galleryItems, getFolderBySlug, loading, error, refresh } =
+    usePhotos();
   const [searchParams, setSearchParams] = useSearchParams();
   const folderSlug = searchParams.get("folder");
   const showAll = searchParams.get("view") === "all";
@@ -382,7 +384,7 @@ const Gallery = () => {
 
   const displayedPhotos: PhotoItem[] = useMemo(
     () => (activeFolder ? activeFolder.photos : showAll ? galleryItems : []),
-    [activeFolder, showAll],
+    [activeFolder, showAll, galleryItems],
   );
 
   const handleOpenFolders = () => {
@@ -526,7 +528,41 @@ const Gallery = () => {
       {/* Content */}
       <main className="px-6 sm:px-10 md:px-16 lg:px-24 lg:mx-35">
         <AnimatePresence mode="wait">
-          {isFoldersView ? (
+          {loading ? (
+            <motion.div
+              key="loading"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="py-24 text-center font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"
+            >
+              Loading photos...
+            </motion.div>
+          ) : error ? (
+            <motion.div
+              key="error"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="py-16 px-6 text-center border border-dashed border-[var(--border)] flex flex-col items-center gap-4"
+            >
+              <p className="font-display text-2xl text-[var(--text)]">
+                Could not load gallery
+              </p>
+              <p className="font-sans text-sm text-[var(--text-secondary)] max-w-md">
+                {error}
+              </p>
+              <button
+                type="button"
+                onClick={refresh}
+                className="px-5 py-2 border border-[var(--border)] hover:border-[var(--accent)] text-xs uppercase tracking-widest font-mono text-[var(--text)] transition-colors cursor-pointer"
+              >
+                Retry
+              </button>
+            </motion.div>
+          ) : isFoldersView ? (
             <motion.div
               key="folders"
               initial={{ opacity: 0 }}
@@ -545,11 +581,8 @@ const Gallery = () => {
                     No photo folders found
                   </p>
                   <p className="font-sans text-sm text-[var(--text-secondary)]">
-                    Add images inside subfolders under{" "}
-                    <code className="font-mono text-xs">
-                      src/assets/photos/&lt;folder&gt;/
-                    </code>
-                    .
+                    Upload folders and images directly to your Cloudflare R2
+                    bucket and refresh this page.
                   </p>
                 </div>
               )}

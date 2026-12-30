@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useSEO } from "./hooks/useSEO";
 import BlackButton from "./components/BlackButton";
 import Footer from "./components/Footer";

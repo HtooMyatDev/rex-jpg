@@ -1,8 +1,9 @@
 import { useParams, Link } from "react-router";
-import { motion } from "framer-motion";
-import { BLOG_POSTS } from "./Blog";
+import { motion } from "motion/react";
+import { BLOG_POSTS } from "./lib/blogPosts";
 import Footer from "./components/Footer";
 import { useSEO } from "./hooks/useSEO";
+import { usePhotos } from "./hooks/usePhotos";
 import BlackButton from "./components/BlackButton";
 import { FaCaretLeft } from "react-icons/fa";
 
@@ -12,13 +13,15 @@ const fadeUp = {
 };
 
 const BlogPost = () => {
+  const { getPhotoById } = usePhotos();
   const { slug } = useParams<{ slug: string }>();
   const post = BLOG_POSTS.find((p) => p.slug === slug);
+  const coverImage = post ? getPhotoById(post.coverPhotoId)?.image : undefined;
 
   useSEO({
     title: post?.title || "Blog Post",
     description: post?.excerpt || "",
-    image: post?.coverImage,
+    image: coverImage,
   });
 
   if (!post) {
@@ -46,16 +49,18 @@ const BlogPost = () => {
     <div className="flex flex-col gap-16 sm:gap-20 mt-3">
       {/* Hero Image */}
       <motion.div
-        className="w-full h-[40vh] sm:h-[50vh] md:h-[60vh] overflow-hidden relative"
+        className="w-full h-[40vh] sm:h-[50vh] md:h-[60vh] overflow-hidden relative bg-[#0a0f1e]"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.8 }}
       >
-        <img
-          src={post.coverImage}
-          alt={post.title}
-          className="w-full h-full object-cover brightness-75"
-        />
+        {coverImage && (
+          <img
+            src={coverImage}
+            alt={post.title}
+            className="w-full h-full object-cover brightness-75"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-[var(--navy-dark)]/60 to-transparent" />
 
         {/* Back button */}

@@ -1,6 +1,6 @@
 import { useParams, Link, useLocation } from "react-router";
-import { motion, AnimatePresence } from "framer-motion";
-import { galleryItems, getFolderBySlug, getPhotoById } from "./lib/photos";
+import { motion, AnimatePresence } from "motion/react";
+import { usePhotos } from "./hooks/usePhotos";
 import Footer from "./components/Footer";
 import BlackButton from "./components/BlackButton";
 import { useSEO } from "./hooks/useSEO";
@@ -11,6 +11,7 @@ const fadeUp = {
 };
 
 const PhotoDetail = () => {
+  const { galleryItems, getFolderBySlug, getPhotoById, loading } = usePhotos();
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const fromAllPhotos = Boolean(
@@ -26,6 +27,19 @@ const PhotoDetail = () => {
       : "",
     image: photo?.image,
   });
+
+  if (loading && !photo) {
+    return (
+      <div className="flex flex-col gap-16">
+        <section className="flex-1 flex flex-col items-center justify-center min-h-[60vh] text-center px-6">
+          <p className="text-xs uppercase tracking-widest text-[var(--text-muted)] font-mono">
+            Loading photo...
+          </p>
+        </section>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!photo) {
     return (
@@ -204,9 +218,10 @@ const PhotoDetail = () => {
               >
                 <div className="relative overflow-hidden aspect-square">
                   <img
-                    src={related.image}
+                    src={related.thumbnail}
                     alt={related.label}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.03]"
                   />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />

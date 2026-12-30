@@ -5,12 +5,12 @@ import {
   useSpring,
   useTransform,
   type Variants,
-} from "framer-motion";
+} from "motion/react";
 import Footer from "./components/Footer";
 import BlackButton from "./components/BlackButton";
 import WhiteButton from "./components/WhiteButton";
 import { useSEO } from "./hooks/useSEO";
-import myPhoto from "./assets/profile/myPhoto.jpg";
+import { usePhotos } from "./hooks/usePhotos";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -122,6 +122,7 @@ const ExperienceCard = ({
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 const Story = () => {
+  const { profileImageUrl } = usePhotos();
   useSEO({
     title: "Story",
     description:
@@ -214,20 +215,25 @@ const Story = () => {
               delay: 0.2,
             }}
           >
-            <motion.img
-              src={myPhoto}
-              className="w-full aspect-[4/5] object-cover"
-              alt="Htoo Myat Aung in Chiang Rai"
-              loading="lazy"
-              initial={{ scale: 1.05 }}
-              animate={{ scale: 1 }}
-              transition={{
-                type: "spring",
-                stiffness: 90,
-                damping: 20,
-                delay: 0.2,
-              }}
-            />
+            {profileImageUrl ? (
+              <motion.img
+                src={profileImageUrl}
+                className="w-full aspect-[4/5] object-cover"
+                alt="Htoo Myat Aung in Chiang Rai"
+                loading="lazy"
+                decoding="async"
+                initial={{ scale: 1.05 }}
+                animate={{ scale: 1 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 90,
+                  damping: 20,
+                  delay: 0.2,
+                }}
+              />
+            ) : (
+              <div className="w-full aspect-[4/5] bg-[var(--card-bg)]" />
+            )}
             <figcaption className="border-t border-[var(--border)] px-4 py-3 flex items-center justify-between gap-4 text-[11px] font-mono uppercase tracking-widest text-[var(--text-muted)]">
               <span>Chiang Rai, TH</span>
               <span>Portrait · Street</span>
