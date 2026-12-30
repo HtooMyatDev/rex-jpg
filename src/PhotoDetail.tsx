@@ -79,31 +79,33 @@ const PhotoDetail = () => {
 
   return (
     <div className="flex flex-col gap-12 sm:gap-16">
+      {/* Back button */}
+      <div className="px-6 sm:px-12 md:px-20 lg:px-40 xl:px-60 pt-6 sm:pt-8">
+        <Link
+          to={backUrl}
+          className="text-[var(--accent)] hover:text-[var(--text)] text-xs uppercase tracking-widest font-mono transition-colors duration-200 inline-flex items-center gap-2"
+        >
+          {backLabel}
+        </Link>
+      </div>
+
       {/* Hero Image */}
       <AnimatePresence mode="wait">
         <motion.div
           key={photo.id}
-          className="w-full relative"
+          className="w-full relative -mt-6 sm:-mt-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <div className="w-full flex justify-center bg-[#0a0f1e] py-4 sm:py-8">
+          <div className="w-full flex justify-center bg-[var(--bg)] px-6 sm:px-12 md:px-20 lg:px-40 xl:px-60">
             <img
               src={photo.image}
               alt={photo.label}
-              className="max-h-[70vh] w-auto max-w-full object-contain"
+              className="max-h-[72vh] w-auto max-w-full object-contain border border-[var(--border)] bg-[var(--card-bg)]"
             />
           </div>
-
-          {/* Back button */}
-          <Link
-            to={backUrl}
-            className="absolute top-6 left-6 sm:top-8 sm:left-8 text-white/70 hover:text-white text-xs uppercase tracking-widest font-mono transition-colors duration-200 flex items-center gap-2 z-10"
-          >
-            {backLabel}
-          </Link>
         </motion.div>
       </AnimatePresence>
 

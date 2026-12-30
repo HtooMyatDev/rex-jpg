@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Link, useSearchParams } from "react-router";
 import { usePhotos } from "./hooks/usePhotos";
@@ -6,122 +6,18 @@ import { type PhotoItem, type PhotoFolder } from "./lib/photos";
 import Footer from "./components/Footer";
 import { useSEO } from "./hooks/useSEO";
 
-// ── Lightbox ──────────────────────────────────────────────────────────────────
-const Lightbox = ({
-  item,
-  items,
-  onClose,
-  onPrev,
-  onNext,
-}: {
-  item: PhotoItem;
-  items: PhotoItem[];
-  onClose: () => void;
-  onPrev: () => void;
-  onNext: () => void;
-}) => {
-  const currentIndex = items.findIndex((i) => i.id === item.id);
-
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") onNext();
-      if (e.key === "ArrowLeft") onPrev();
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [onClose, onNext, onPrev]);
-
-  return (
-    <motion.div
-      className="fixed inset-0 z-50 bg-black/95 flex flex-col"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
-      onClick={onClose}
-    >
-      {/* Top bar */}
-      <div
-        className="flex items-center justify-between px-6 py-4 shrink-0"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="text-white/60 text-xs uppercase tracking-widest font-mono">
-          {item.folder} — {currentIndex + 1} / {items.length}
-        </div>
-        <button
-          onClick={onClose}
-          className="text-white/70 hover:text-white transition-colors text-xs uppercase tracking-widest font-mono cursor-pointer"
-        >
-          Close ✕
-        </button>
-      </div>
-
-      {/* Image area */}
-      <div
-        className="flex-1 flex items-center justify-center relative px-4 sm:px-16 min-h-0"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Prev */}
-        <button
-          onClick={onPrev}
-          className="absolute left-4 sm:left-6 text-white/60 hover:text-white transition-colors text-2xl font-mono cursor-pointer select-none z-10"
-          aria-label="Previous"
-        >
-          ←
-        </button>
-
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={item.id}
-            src={item.image}
-            alt={item.label}
-            className="max-h-full max-w-full object-contain"
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.97 }}
-            transition={{ duration: 0.2 }}
-            style={{ maxHeight: "calc(100vh - 130px)" }}
-          />
-        </AnimatePresence>
-
-        {/* Next */}
-        <button
-          onClick={onNext}
-          className="absolute right-4 sm:right-6 text-white/60 hover:text-white transition-colors text-2xl font-mono cursor-pointer select-none z-10"
-          aria-label="Next"
-        >
-          →
-        </button>
-      </div>
-
-      {/* Caption */}
-      <div
-        className="shrink-0 px-6 py-4 text-center"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <p className="text-white/80 text-xs sm:text-sm font-sans">
-          {item.label}
-        </p>
-      </div>
-    </motion.div>
-  );
-};
-
 // ── Photo Hover Overlay ───────────────────────────────────────────────────────
 const PhotoOverlay = ({
   item,
-  fromAllPhotos,
   compact = false,
 }: {
   item: PhotoItem;
-  fromAllPhotos: boolean;
   compact?: boolean;
 }) => (
   <>
     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
     <div
-      className={`absolute opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-start ${
+      className={`absolute opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-start pointer-events-none ${
         compact
           ? "bottom-3 left-3 sm:bottom-4 sm:left-4 gap-0.5"
           : "bottom-4 left-4 sm:bottom-6 sm:left-6 gap-1"
@@ -139,16 +35,13 @@ const PhotoOverlay = ({
           {item.label}
         </span>
       </div>
-      <Link
-        to={`/Gallery/${item.id}`}
-        state={{ fromAllPhotos }}
-        onClick={(e) => e.stopPropagation()}
-        className={`text-white/90 font-mono text-[10px] uppercase tracking-[0.2em] hover:text-white hover:opacity-75 transition-opacity ${
+      <span
+        className={`text-white/90 font-mono text-[10px] uppercase tracking-[0.2em] ${
           compact ? "mt-0.5" : "mt-1"
         }`}
       >
         View Details →
-      </Link>
+      </span>
     </div>
   </>
 );
@@ -226,11 +119,9 @@ const FolderGrid = ({
 const GalleryGrid = ({
   items,
   fromAllPhotos,
-  onSelect,
 }: {
   items: PhotoItem[];
   fromAllPhotos: boolean;
-  onSelect: (item: PhotoItem) => void;
 }) => {
   const blocks: PhotoItem[][] = [];
   let i = 0;
@@ -265,16 +156,21 @@ const GalleryGrid = ({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.1 }}
               transition={{ duration: 0.5 }}
-              onClick={() => onSelect(block[0])}
             >
-              <img
-                src={block[0].thumbnail}
-                alt={block[0].label}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
-              />
-              <PhotoOverlay item={block[0]} fromAllPhotos={fromAllPhotos} />
+              <Link
+                to={`/Gallery/${block[0].id}`}
+                state={{ fromAllPhotos }}
+                className="block w-full h-full"
+              >
+                <img
+                  src={block[0].thumbnail}
+                  alt={block[0].label}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
+                />
+                <PhotoOverlay item={block[0]} />
+              </Link>
             </motion.div>
           );
         }
@@ -293,16 +189,21 @@ const GalleryGrid = ({
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.1 }}
                   transition={{ duration: 0.5, delay: idx * 0.08 }}
-                  onClick={() => onSelect(item)}
                 >
-                  <img
-                    src={item.thumbnail}
-                    alt={item.label}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
-                  />
-                  <PhotoOverlay item={item} fromAllPhotos={fromAllPhotos} />
+                  <Link
+                    to={`/Gallery/${item.id}`}
+                    state={{ fromAllPhotos }}
+                    className="block w-full h-full"
+                  >
+                    <img
+                      src={item.thumbnail}
+                      alt={item.label}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
+                    />
+                    <PhotoOverlay item={item} />
+                  </Link>
                 </motion.div>
               ))}
             </div>
@@ -317,16 +218,21 @@ const GalleryGrid = ({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.1 }}
               transition={{ duration: 0.5 }}
-              onClick={() => onSelect(block[0])}
             >
-              <img
-                src={block[0].thumbnail}
-                alt={block[0].label}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
-              />
-              <PhotoOverlay item={block[0]} fromAllPhotos={fromAllPhotos} />
+              <Link
+                to={`/Gallery/${block[0].id}`}
+                state={{ fromAllPhotos }}
+                className="block w-full h-full"
+              >
+                <img
+                  src={block[0].thumbnail}
+                  alt={block[0].label}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
+                />
+                <PhotoOverlay item={block[0]} />
+              </Link>
             </motion.div>
 
             <div className="flex flex-col gap-3 sm:gap-4">
@@ -339,20 +245,21 @@ const GalleryGrid = ({
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.1 }}
                   transition={{ duration: 0.5, delay: (idx + 1) * 0.08 }}
-                  onClick={() => onSelect(item)}
                 >
-                  <img
-                    src={item.thumbnail}
-                    alt={item.label}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
-                  />
-                  <PhotoOverlay
-                    item={item}
-                    fromAllPhotos={fromAllPhotos}
-                    compact
-                  />
+                  <Link
+                    to={`/Gallery/${item.id}`}
+                    state={{ fromAllPhotos }}
+                    className="block w-full h-full"
+                  >
+                    <img
+                      src={item.thumbnail}
+                      alt={item.label}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-[1.02]"
+                    />
+                    <PhotoOverlay item={item} compact />
+                  </Link>
                 </motion.div>
               ))}
             </div>
@@ -380,51 +287,22 @@ const Gallery = () => {
       "Explore the selected photography folders and works by Htoo Myat Aung.",
   });
 
-  const [selected, setSelected] = useState<PhotoItem | null>(null);
-
   const displayedPhotos: PhotoItem[] = useMemo(
     () => (activeFolder ? activeFolder.photos : showAll ? galleryItems : []),
     [activeFolder, showAll, galleryItems],
   );
 
   const handleOpenFolders = () => {
-    setSelected(null);
     setSearchParams({});
   };
 
   const handleOpenAll = () => {
-    setSelected(null);
     setSearchParams({ view: "all" });
   };
 
   const handleOpenFolder = (slug: string) => {
-    setSelected(null);
     setSearchParams({ folder: slug });
   };
-
-  const handlePrev = useCallback(() => {
-    if (!selected || displayedPhotos.length === 0) return;
-    const idx = displayedPhotos.findIndex((i) => i.id === selected.id);
-    setSelected(
-      displayedPhotos[
-        (idx - 1 + displayedPhotos.length) % displayedPhotos.length
-      ],
-    );
-  }, [selected, displayedPhotos]);
-
-  const handleNext = useCallback(() => {
-    if (!selected || displayedPhotos.length === 0) return;
-    const idx = displayedPhotos.findIndex((i) => i.id === selected.id);
-    setSelected(displayedPhotos[(idx + 1) % displayedPhotos.length]);
-  }, [selected, displayedPhotos]);
-
-  // Lock body scroll when lightbox is open
-  useEffect(() => {
-    document.body.style.overflow = selected ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [selected]);
 
   return (
     <div className="flex flex-col gap-16 sm:gap-20">
@@ -598,7 +476,6 @@ const Gallery = () => {
               <GalleryGrid
                 items={displayedPhotos}
                 fromAllPhotos={showAll && !activeFolder}
-                onSelect={setSelected}
               />
             </motion.div>
           )}
@@ -606,19 +483,6 @@ const Gallery = () => {
       </main>
 
       <Footer />
-
-      {/* Lightbox */}
-      <AnimatePresence>
-        {selected && (
-          <Lightbox
-            item={selected}
-            items={displayedPhotos}
-            onClose={() => setSelected(null)}
-            onPrev={handlePrev}
-            onNext={handleNext}
-          />
-        )}
-      </AnimatePresence>
     </div>
   );
 };
